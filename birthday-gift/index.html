@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy 18th Birthday!</title>
+    <style>
+        /* --- CSS STYLES --- */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background-color: #120e2a;
+            background-image: linear-gradient(180deg, #120e2a 0%, #301a4b 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            perspective: 1000px; /* For 3D effects */
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Card Styling */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 90%;
+            width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #f0a5f0;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1.1rem;
+            color: #eee;
+            line-height: 1.6;
+        }
+
+        .bear {
+            font-size: 4rem;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        /* Button Styling */
+        .btn {
+            background-image: linear-gradient(45deg, #ff007b 0%, #c432ff 100%);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 0, 123, 0.5);
+        }
+
+        /* Photo Gallery Styles (Video Match) */
+        .gallery-container {
+            position: relative;
+            width: 280px;
+            height: 380px;
+            margin: 20px auto;
+            perspective: 1000px;
+        }
+        
+        .photo-card {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 5px solid white;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: transform 0.6s ease, opacity 0.6s ease;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            background-color: #333; /* Fallback color if image missing */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        /* Rotate cards slightly for the "Stack" look */
+        .photo-card:nth-child(1) { transform: rotate(5deg); z-index: 5; }
+        .photo-card:nth-child(2) { transform: rotate(-3deg); z-index: 4; }
+        .photo-card:nth-child(3) { transform: rotate(2deg); z-index: 3; }
+        .photo-card:nth-child(4) { transform: rotate(-5deg); z-index: 2; }
+        .photo-card:nth-child(5) { transform: rotate(0deg); z-index: 1; }
+
+        .photo-card.swiped {
+            transform: translateX(120%) rotate(20deg) !important;
+            opacity: 0;
+        }
+
+        /* Countdown */
+        #countdown-text {
+            font-size: 15vw;
+            font-weight: bold;
+            color: #fff;
+            animation: countdown-pulse 1s infinite;
+        }
+        
+        @keyframes countdown-pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+        }
+
+        /* Cake */
+        .cake { position: relative; width: 200px; height: 150px; margin: 30px auto; }
+        .layer { width: 100%; height: 50px; background: #6f4e37; position: absolute; bottom: 0; border-radius: 5px; }
+        .frosting { width: 100%; height: 70px; background: #f4f4f4; position: absolute; bottom: 30px; border-radius: 10px 10px 5px 5px; }
+        .candle { width: 10px; height: 50px; background: #f0a5f0; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); border-radius: 5px 5px 0 0; }
+        .flame { width: 10px; height: 15px; background: #ffc700; position: absolute; top: -45px; left: 50%; transform: translateX(-50%) scale(0); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: 0; transition: all 0.3s ease; }
+        .flame.lit { transform: translateX(-50%) scale(1); opacity: 1; animation: flicker 0.5s infinite alternate; }
+        
+        @keyframes flicker { 
+            from { transform: translateX(-50%) scale(1); } 
+            to { transform: translateX(-45%) scale(1.1); } 
+        }
+
+        /* Balloons */
+        .balloon-container { display: flex; justify-content: center; align-items: flex-end; height: 250px; padding: 20px; }
+        .balloon { width: 50px; height: 65px; background-color: #ff007b; border-radius: 50%; margin: 0 10px; cursor: pointer; position: relative; transition: transform 0.3s ease, opacity 0.3s ease; animation: float 3s infinite alternate ease-in-out; }
+        .balloon:nth-child(2) { background-color: #c432ff; animation-delay: -1s; }
+        .balloon:nth-child(3) { background-color: #00e5ff; animation-delay: -2s; }
+        .balloon:nth-child(4) { background-color: #ffe100; animation-delay: -1.5s; }
+        
+        .balloon:hover { transform: scale(1.1); }
+        .balloon::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 2px; height: 40px; background: rgba(255, 255, 255, 0.5); }
+        .balloon.popped { opacity: 0; transform: scale(1.5) !important; }
+        
+        .balloon-word { 
+            position: absolute; 
+            bottom: 50px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            font-size: 1.2rem; 
+            font-weight: bold; 
+            color: #fff; 
+            animation: fadeIn 0.5s; 
+            user-select: none; 
+            white-space: nowrap;
+        }
+        
+        @keyframes float { 
+            from { transform: translateY(0); } 
+            to { transform: translateY(-20px); } 
+        }
+
+        /* Message Card */
+        .message-card { transform: rotateX(10deg) rotateY(0deg); transition: transform 0.5s ease; }
+        .message-card:hover { transform: rotateX(0deg) rotateY(0deg); }
+        .message-content { background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 20px; margin-top: 20px; text-align: left; max-height: 300px; overflow-y: auto; }
+
+        /* Confetti */
+        #confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 100; }
+        .confetti { width: 10px; height: 10px; background-color: #f0a5f0; position: absolute; top: -20px; animation: fall 5s linear infinite; }
+        .confetti:nth-child(2) { background-color: #ff007b; animation-delay: 1s; }
+        .confetti:nth-child(3) { background-color: #c432ff; animation-delay: 2s; }
+        .confetti:nth-child(4) { background-color: #00e5ff; animation-delay: 2.5s; }
+        .confetti:nth-child(5) { background-color: #ffe100; animation-delay: 3s; }
+        
+        @keyframes fall { 
+            0% { top: -20px; opacity: 1; transform: rotate(0deg); } 
+            100% { top: 110vh; opacity: 0; transform: rotate(720deg); } 
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Screen 1: Countdown -->
+    <div class="screen active" id="countdown">
+        <div class="countdown-text" id="countdown-text">3</div>
+    </div>
+
+    <!-- Screen 2: Welcome -->
+    <div class="screen" id="welcome">
+        <div class="card">
+            <div class="bear">🐼</div>
+            <h1>A Sweet heart was born today, 18 years ago!</h1>
+            <p>Yes, it's YOU! A little surprise awaits...</p>
+            <button class="btn" id="start-btn">Start the surprise</button>
+        </div>
+    </div>
+
+    <!-- Screen 3: Cake -->
+    <div class="screen" id="cake-screen">
+        <div class="card">
+            <div class="cake">
+                <div class="candle" id="candle"></div>
+                <div class="flame" id="flame"></div>
+                <div class="frosting"></div>
+                <div class="layer"></div>
+            </div>
+            <button class="btn" id="light-btn">Light the Candle</button>
+            <h1 class="hidden" id="cake-h1">Happy Birthday, Sweet heart!</h1>
+            <button class="btn hidden" id="pop-btn">Pop the Balloons →</button>
+        </div>
+    </div>
+
+    <!-- Screen 4: Balloons -->
+    <div class="screen" id="balloon-screen">
+        <div class="card">
+            <h1>Pop all 4 balloons!</h1>
+            <div class="balloon-container">
+                <div class="balloon" data-word="Happiest"></div>
+                <div class="balloon" data-word="Birthday"></div>
+                <div class="balloon" data-word="Baccha"></div>
+                <div class="balloon" data-word="💕"></div>
+            </div>
+            <button class="btn hidden" id="gallery-btn">Next →</button>
+        </div>
+    </div>
+    
+    <!-- Screen 5: Photo Gallery -->
+    <div class="screen" id="gallery-screen">
+        <div class="card">
+            <h1>Some Sweet Moments</h1>
+            <p>(Tap the photos to swipe)</p>
+            <div class="gallery-container">
+                <img src="photo5.jpg" alt="Photo 5" class="photo-card" id="p5">
+                <img src="photo4.jpg" alt="Photo 4" class="photo-card" id="p4">
+                <img src="photo3.jpg" alt="Photo 3" class="photo-card" id="p3">
+                <img src="photo2.jpg" alt="Photo 2" class="photo-card" id="p2">
+                <img src="photo1.jpg" alt="Photo 1" class="photo-card" id="p1">
+            </div>
+            <button class="btn hidden" id="message-btn">Open My Message</button>
+        </div>
+    </div>
+
+    <!-- Screen 6: Special Message -->
+    <div class="screen" id="message-screen">
+        <div class="card message-card">
+            <h2>A Special Message For You</h2>
+            <div class="message-content">
+                <p>Happy 18th Birthday, my Sweet heart! ❤️</p>
+                <p>Today isn't just about turning a year older; it's about celebrating the incredible person you are becoming. 18 is a huge milestone, the start of your golden chapter, and I am so lucky to be by your side as you step into it.</p>
+                <p>You have a way of lighting up the world just by being in it. Your kindness, your laughter, and that beautiful smile of yours make every single day brighter. You aren't just special to me; you are my favorite person.</p>
+                <p>My wish for you is simple: may you always believe in yourself as much as I believe in you. <strong>May your life be as bright and wonderful as you are.</strong> Chase your wildest dreams, knowing I'll be right there cheering you on through it all.</p>
+                <p>I love you more than words can say. Here’s to you, to us, and to a future full of happiness.</p>
+            </div>
+            <button class="btn" id="final-btn">Next →</button>
+        </div>
+    </div>
+
+    <!-- Screen 7: Final -->
+    <div class="screen" id="final-screen">
+        <div class="card">
+            <div class="bear">❤️</div>
+            <h1>Lots of love for you!</h1>
+            <p>Hope you loved your surprise.</p>
+            <button class="btn" id="replay-btn">Replay</button>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <div id="confetti-container"></div>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Get all screens
+            const screens = {
+                countdown: document.getElementById('countdown'),
+                welcome: document.getElementById('welcome'),
+                cake: document.getElementById('cake-screen'),
+                balloons: document.getElementById('balloon-screen'),
+                gallery: document.getElementById('gallery-screen'),
+                message: document.getElementById('message-screen'),
+                final: document.getElementById('final-screen')
+            };
+
+            // Get all buttons
+            const buttons = {
+                start: document.getElementById('start-btn'),
+                light: document.getElementById('light-btn'),
+                pop: document.getElementById('pop-btn'),
+                gallery: document.getElementById('gallery-btn'),
+                message: document.getElementById('message-btn'),
+                final: document.getElementById('final-btn'),
+                replay: document.getElementById('replay-btn')
+            };
+
+            // Other elements
+            const countdownText = document.getElementById('countdown-text');
+            const flame = document.getElementById('flame');
+            const cakeH1 = document.getElementById('cake-h1');
+            const balloons = document.querySelectorAll('.balloon');
+            const confettiContainer = document.getElementById('confetti-container');
+            const photos = document.querySelectorAll('.photo-card');
+
+            let poppedBalloons = 0;
+            let swipedPhotos = 0;
+
+            // Function to switch screens
+            function showScreen(screenId) {
+                Object.values(screens).forEach(screen => {
+                    screen.classList.remove('active');
+                });
+                if (screens[screenId]) {
+                    screens[screenId].classList.add('active');
+                }
+            }
+            
+            // Function to create confetti
+            function createConfetti() {
+                for (let i = 0; i < 50; i++) {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    confetti.style.left = `${Math.random() * 100}vw`;
+                    confetti.style.animationDelay = `${Math.random() * 3}s`;
+                    if (i % 2 === 0) {
+                         confetti.style.width = '7px';
+                         confetti.style.height = '15px';
+                    }
+                    confettiContainer.appendChild(confetti);
+                }
+            }
+
+            // --- Countdown Logic ---
+            let count = 3;
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownText.textContent = count;
+                } else if (count === 0) {
+                    countdownText.textContent = "Go!";
+                } else {
+                    clearInterval(countdownInterval);
+                    showScreen('welcome');
+                }
+            }, 1000);
+
+            // --- Button Event Listeners ---
+            buttons.start.addEventListener('click', () => {
+                showScreen('cake');
+            });
+
+            buttons.light.addEventListener('click', () => {
+                flame.classList.add('lit');
+                buttons.light.classList.add('hidden');
+                cakeH1.classList.remove('hidden');
+                buttons.pop.classList.remove('hidden');
+                createConfetti(); 
+            });
+
+            buttons.pop.addEventListener('click', () => showScreen('balloons'));
+            buttons.gallery.addEventListener('click', () => showScreen('gallery'));
+            buttons.message.addEventListener('click', () => showScreen('message'));
+            buttons.final.addEventListener('click', () => showScreen('final'));
+            buttons.replay.addEventListener('click', () => location.reload());
+
+            // --- Balloon Popping Logic ---
+            balloons.forEach(balloon => {
+                balloon.addEventListener('click', () => {
+                    if (!balloon.classList.contains('popped')) {
+                        balloon.classList.add('popped');
+                        const word = balloon.getAttribute('data-word');
+                        const wordElement = document.createElement('div');
+                        wordElement.classList.add('balloon-word');
+                        wordElement.textContent = word;
+                        balloon.parentElement.appendChild(wordElement);
+                        wordElement.style.left = `${balloon.offsetLeft + balloon.offsetWidth / 2}px`;
+                        wordElement.style.bottom = '80px'; 
+                        poppedBalloons++;
+                        if (poppedBalloons === balloons.length) {
+                            buttons.gallery.classList.remove('hidden');
+                        }
+                    }
+                });
+            });
+
+            // --- Photo Gallery Logic (Swiping) ---
+            const photoArray = Array.from(photos).reverse(); 
+            
+            photoArray.forEach((photo) => {
+                photo.addEventListener('click', () => {
+                    if (!photo.classList.contains('swiped')) {
+                         photo.classList.add('swiped');
+                         swipedPhotos++;
+                         if (swipedPhotos === photos.length) {
+                             setTimeout(() => {
+                                 buttons.message.classList.remove('hidden');
+                             }, 500);
+                         }
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>

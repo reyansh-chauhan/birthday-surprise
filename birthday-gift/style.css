@@ -1,0 +1,163 @@
+/* General Styling */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background-color: #120e2a;
+    background-image: linear-gradient(180deg, #120e2a 0%, #301a4b 100%);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    overflow: hidden;
+    perspective: 1000px;
+}
+
+/* Screen Management */
+.screen {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    animation: fadeIn 1s ease-in-out;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Card Styling */
+.card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 30px 40px;
+    text-align: center;
+    max-width: 90%;
+    width: 450px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 10;
+}
+
+h1 { font-size: 1.8rem; color: #f0a5f0; margin-bottom: 10px; }
+p { font-size: 1.1rem; color: #eee; line-height: 1.6; }
+.bear { font-size: 4rem; animation: bounce 1s infinite alternate; }
+
+@keyframes bounce {
+    from { transform: translateY(0); }
+    to { transform: translateY(-10px); }
+}
+
+/* Button Styling */
+.btn {
+    background-image: linear-gradient(45deg, #ff007b 0%, #c432ff 100%);
+    border: none;
+    color: white;
+    padding: 15px 30px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(255, 0, 123, 0.5);
+}
+
+/* Photo Gallery Styles (Video Match) */
+.gallery-container {
+    position: relative;
+    width: 280px;
+    height: 380px;
+    margin: 20px auto;
+    perspective: 1000px;
+}
+.photo-card {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 15px;
+    border: 5px solid white;
+    position: absolute;
+    top: 0;
+    left: 0;
+    transition: transform 0.6s ease, opacity 0.6s ease;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+/* Rotate cards slightly for the "Stack" look */
+.photo-card:nth-child(1) { transform: rotate(5deg); z-index: 5; }
+.photo-card:nth-child(2) { transform: rotate(-3deg); z-index: 4; }
+.photo-card:nth-child(3) { transform: rotate(2deg); z-index: 3; }
+.photo-card:nth-child(4) { transform: rotate(-5deg); z-index: 2; }
+.photo-card:nth-child(5) { transform: rotate(0deg); z-index: 1; }
+
+.photo-card.swiped {
+    transform: translateX(120%) rotate(20deg) !important;
+    opacity: 0;
+}
+
+/* Countdown */
+#countdown-text {
+    font-size: 15vw;
+    font-weight: bold;
+    color: #fff;
+    animation: countdown-pulse 1s infinite;
+}
+@keyframes countdown-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.7; }
+}
+
+/* Cake */
+.cake { position: relative; width: 200px; height: 150px; margin: 30px auto; }
+.layer { width: 100%; height: 50px; background: #6f4e37; position: absolute; bottom: 0; border-radius: 5px; }
+.frosting { width: 100%; height: 70px; background: #f4f4f4; position: absolute; bottom: 30px; border-radius: 10px 10px 5px 5px; }
+.candle { width: 10px; height: 50px; background: #f0a5f0; position: absolute; top: -30px; left: 50%; transform: translateX(-50%); border-radius: 5px 5px 0 0; }
+.flame { width: 10px; height: 15px; background: #ffc700; position: absolute; top: -45px; left: 50%; transform: translateX(-50%) scale(0); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; opacity: 0; transition: all 0.3s ease; }
+.flame.lit { transform: translateX(-50%) scale(1); opacity: 1; animation: flicker 0.5s infinite alternate; }
+@keyframes flicker { from { transform: translateX(-50%) scale(1); } to { transform: translateX(-45%) scale(1.1); } }
+
+/* Balloons */
+.balloon-container { display: flex; justify-content: center; align-items: flex-end; height: 250px; padding: 20px; }
+.balloon { width: 50px; height: 65px; background-color: #ff007b; border-radius: 50%; margin: 0 10px; cursor: pointer; position: relative; transition: transform 0.3s ease, opacity 0.3s ease; animation: float 3s infinite alternate ease-in-out; }
+.balloon:nth-child(2) { background-color: #c432ff; animation-delay: -1s; }
+.balloon:nth-child(3) { background-color: #00e5ff; animation-delay: -2s; }
+.balloon:nth-child(4) { background-color: #ffe100; animation-delay: -1.5s; }
+.balloon:hover { transform: scale(1.1); }
+.balloon::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 2px; height: 40px; background: rgba(255, 255, 255, 0.5); }
+.balloon.popped { opacity: 0; transform: scale(1.5) !important; }
+.balloon-word { position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); font-size: 1.2rem; font-weight: bold; color: #fff; animation: fadeIn 0.5s; user-select: none; }
+@keyframes float { from { transform: translateY(0); } to { transform: translateY(-20px); } }
+
+/* Message Card */
+.message-card { transform: rotateX(10deg) rotateY(0deg); transition: transform 0.5s ease; }
+.message-card:hover { transform: rotateX(0deg) rotateY(0deg); }
+.message-content { background: rgba(0, 0, 0, 0.2); border-radius: 10px; padding: 20px; margin-top: 20px; text-align: left; max-height: 300px; overflow-y: auto; }
+
+/* Confetti */
+#confetti-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; z-index: 100; }
+.confetti { width: 10px; height: 10px; background-color: #f0a5f0; position: absolute; top: -20px; animation: fall 5s linear infinite; }
+.confetti:nth-child(2) { background-color: #ff007b; animation-delay: 1s; }
+.confetti:nth-child(3) { background-color: #c432ff; animation-delay: 2s; }
+.confetti:nth-child(4) { background-color: #00e5ff; animation-delay: 2.5s; }
+.confetti:nth-child(5) { background-color: #ffe100; animation-delay: 3s; }
+@keyframes fall { 0% { top: -20px; opacity: 1; transform: rotate(0deg); } 100% { top: 110vh; opacity: 0; transform: rotate(720deg); } }
